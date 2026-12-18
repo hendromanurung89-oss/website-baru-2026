@@ -21,18 +21,18 @@
 <script type="module">
 import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const canvas=document.querySelector('#scene');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>=700,powerPreference:'low-power',precision:'mediump',stencil:false,depth:true});
 const mobileMode=innerWidth<700;
-renderer.setPixelRatio(Math.min(devicePixelRatio,mobileMode?1.2:2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobileMode?0.85:1.75));
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+renderer.shadowMap.enabled=!mobileMode;renderer.shadowMap.type=THREE.BasicShadowMap;
+renderer.shadowMap.autoUpdate=!mobileMode;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x18232b);scene.fog=new THREE.Fog(0x18232b,95,175);
 const camera=new THREE.PerspectiveCamera(innerWidth<700?52:36,innerWidth/innerHeight,.1,320);const homePos=innerWidth<700?new THREE.Vector3(80,88,95):new THREE.Vector3(58,58,67);camera.position.copy(homePos);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1,0);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=24;controls.maxDistance=190;controls.maxPolarAngle=Math.PI*.485;
 scene.add(new THREE.HemisphereLight(0xfff4df,0x354047,2.05));
-const sun=new THREE.DirectionalLight(0xffe6c4,3.3);sun.position.set(-34,65,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.bias=-.00025;scene.add(sun);
-const fill=new THREE.DirectionalLight(0x8bbce0,1.15);fill.position.set(40,32,-38);scene.add(fill);
+const sun=new THREE.DirectionalLight(0xffe6c4,3.3);sun.position.set(-34,65,35);sun.castShadow=!mobileMode;sun.shadow.mapSize.set(mobileMode?512:1536,mobileMode?512:1536);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.bias=-.00025;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x8bbce0,mobileMode?.65:1.15);fill.position.set(40,32,-38);scene.add(fill);
 const mat=(c,r=.55,m=0,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e});
 const M={marble:mat(0xe5e2d9,.23,.12),marble2:mat(0xbfc3c1,.28,.16),dark:mat(0x20282d,.3,.55),wall:mat(0xd6d5ce,.8),partition:mat(0xaaaead,.72),wood:mat(0x805536,.38),woodLight:mat(0xb18451,.34),black:mat(0x151b20,.28,.45),gold:mat(0xd6b66d,.22,.75,0x4a310b),blue:mat(0x087dbd,.25,.4,0x075b9b),blueGlow:new THREE.MeshStandardMaterial({color:0x31c4ff,emissive:0x078bd5,emissiveIntensity:2.1}),glass:new THREE.MeshPhysicalMaterial({color:0x9bd2e5,roughness:.08,metalness:.15,transparent:true,opacity:.28,transmission:.35}),green:mat(0x315c38,.9),leaf:mat(0x397b42,.82),soil:mat(0x453d30,.95),concrete:mat(0x687075,.85),water:new THREE.MeshPhysicalMaterial({color:0x087caa,roughness:.12,metalness:.25,transparent:true,opacity:.88}),screen:mat(0x071c32,.2,.35,0x073c70)};
 const G=new THREE.BoxGeometry(1,1,1);
@@ -123,8 +123,8 @@ for(let z=-17;z<=27;z+=6){tree(-32,z,1.0);tree(32,z,1.0)}
 floor(0,36,74,4,M.dark,-.3);floor(-36,4,4,62,M.dark,-.3);floor(36,4,4,62,M.dark,-.3);
 // Camera
 let rotating=false;document.querySelector('#home').onclick=()=>{camera.position.copy(homePos);controls.target.set(0,1,0);controls.update()};document.querySelector('#top').onclick=()=>{camera.position.set(0,88,.01);controls.target.set(0,0,0);controls.update()};document.querySelector('#spin').onclick=e=>{rotating=!rotating;e.currentTarget.textContent='Putar otomatis: '+(rotating?'ON':'OFF')};
-function resize(){const mobile=innerWidth<700;camera.fov=mobile?52:36;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.2:2));}addEventListener('resize',resize);
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=clock.getDelta();const t=clock.elapsedTime;
+function resize(){const mobile=innerWidth<700;camera.fov=mobile?52:36;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?0.85:1.75));renderer.shadowMap.enabled=!mobile;renderer.shadowMap.autoUpdate=!mobile;}addEventListener('resize',resize);
+const clock=new THREE.Clock();let lastFrame=0;function animate(now=0){requestAnimationFrame(animate);if(mobileMode&&now-lastFrame<33)return;lastFrame=now;let dt=clock.getDelta();const t=clock.elapsedTime;
 globe.rotation.y+=dt*.22;globe.rotation.x=Math.sin(t*.35)*.08;
 animatedRings.forEach((ring,i)=>{ring.rotation.z+=dt*(i%2?.045:-.035);ring.position.y=4.1+Math.sin(t*1.2+i)*.055;});M.blueGlow.emissiveIntensity=1.8+Math.sin(t*2.1)*.35;
 if(rotating){let p=camera.position.clone().sub(controls.target);p.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.1);camera.position.copy(controls.target).add(p)}controls.update();renderer.render(scene,camera)}animate();
