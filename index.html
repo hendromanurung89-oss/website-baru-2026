@@ -52,6 +52,7 @@ function roomLabel(txt,x,z){const c=document.createElement('canvas');c.width=mob
 function roomRect(x,z,w,d,name,opts={}){floor(x,z,w,d,opts.floor||M.marble,.23);let h=opts.h||2.7;wallSeg(x-w/2,z,w,.18,h,opts.wall||M.wall);wallSeg(x+w/2,z,w,.18,h,opts.wall||M.wall);wallSeg(x,z-d/2,w,.18,h,opts.wall||M.wall);wallSeg(x-w*.32,z+d/2,w*.36,.18,h,opts.wall||M.wall);wallSeg(x+w*.32,z+d/2,w*.36,.18,h,opts.wall||M.wall);wallSeg(x,z+d/2,w*.28,.18,.22,opts.wall||M.wall);addBox(scene,x-w*.14,1.48,z+d/2,.09,2.35,.16,M.woodLight);addBox(scene,x+w*.14,1.48,z+d/2,.09,2.35,.16,M.woodLight);trim(x,z,w,d,.39,.045,M.gold);roomLabel(name,x,z)}
 function tree(x,z,s=2){if(mobileMode&&(Math.abs(x)>26||Math.abs(z)>18))return;const g=group(x,0,z);cylinder(g,0,1.3,0,.25*s,.34*s,2.6*s,M.wood,8);if(mobileMode){sphere(g,0,3.1*s,0,1.35*s,M.leaf)}else{for(let i=0;i<4;i++){let a=i*Math.PI/2;sphere(g,Math.cos(a)*.65*s,3*s,Math.sin(a)*.65*s,1.1*s,M.leaf)}sphere(g,0,3.6*s,0,1.2*s,M.leaf)}}
 // A separately built low-poly mobile campus. Do not construct the full desktop scene on phones.
+let globe=null;const animatedRings=[];
 if(mobileMode){
   // Site, foundation and warm oak perimeter.
   addBox(scene,0,-.48,0,66,.45,48,M.concrete);
@@ -155,7 +156,7 @@ roomRect(8.5,14.4,8,4.7,'GYM & OLAHRAGA');
 addBox(scene,0,1.05,-13,8.8,.18,2.5,M.wood);for(let i=0;i<(mobileMode?5:10);i++){let xx=mobileMode?-2.05+i*1.025:-4.1+i*.91;chair(scene,xx,-14.9,0,.88);chair(scene,xx,-11.1,Math.PI,.88)}
 addBox(scene,0,2.35,-16.15,10.8,2.0,.22,M.black);addBox(scene,0,2.38,-16.02,10.1,1.68,.035,M.screen,false);
 for(let i=0;i<6;i++){addBox(scene,-3.8+i*1.5,2.38,-15.99,.018,1.4,.012,M.blueGlow,false)}
-const globe=sphere(scene,0,1.72,-13,.7,new THREE.MeshStandardMaterial({color:0x55dfff,wireframe:true,emissive:0x087acb,emissiveIntensity:1.8}));for(let i=0;i<3;i++){let ring=new THREE.Mesh(new THREE.TorusGeometry(.88+i*.16,.026,10,64),M.gold);ring.position.set(0,1.72,-13);ring.rotation.set(Math.PI/2+i*.55,0,i*.6);scene.add(ring)}
+globe=sphere(scene,0,1.72,-13,.7,new THREE.MeshStandardMaterial({color:0x55dfff,wireframe:true,emissive:0x087acb,emissiveIntensity:1.8}));for(let i=0;i<3;i++){let ring=new THREE.Mesh(new THREE.TorusGeometry(.88+i*.16,.026,10,64),M.gold);ring.position.set(0,1.72,-13);ring.rotation.set(Math.PI/2+i*.55,0,i*.6);scene.add(ring)}
 // Director furniture and side suite decor
 desk(scene,-20,-13,2.8,1.2);sofa(-20,-11.3);plant(-24,-15,.9);plant(-16,-15,.9);
 desk(scene,-8.7,-13,2.0,1);desk(scene,8.7,-13,2.0,1);desk(scene,20,-13,2.1,1);
@@ -177,7 +178,7 @@ for(let x=7;x<=10;x+=1.3){addBox(scene,x,.75,13.4,.75,1.15,1.65,M.black);addBox(
 cylinder(scene,0,.48,1.3,5.2,5.2,.25,M.dark,64);cylinder(scene,0,.65,1.3,4.75,4.75,.16,M.marble2,64);cylinder(scene,0,.78,1.3,3.7,3.7,.18,M.marble,64);cylinder(scene,0,.9,1.3,2.6,2.6,.28,M.soil||M.green,64);
 tree(0,1.3,1.0);for(let i=0;i<12;i++){let a=i*Math.PI/6;plant(Math.cos(a)*2.3,1.3+Math.sin(a)*2.3,.65)}
 for(let i=0;i<4;i++){let a=i*Math.PI/2;sofa(Math.cos(a)*6.5,1.3+Math.sin(a)*6.5,a+Math.PI/2)}
-const animatedRings=[];for(let j=0;j<3;j++){let tor=new THREE.Mesh(new THREE.TorusGeometry(1.6+j*.34,.045,12,80),M.gold);tor.position.set(0,4.1,1.3);tor.rotation.x=Math.PI/2+.13*j;scene.add(tor);animatedRings.push(tor)}
+for(let j=0;j<3;j++){let tor=new THREE.Mesh(new THREE.TorusGeometry(1.6+j*.34,.045,12,80),M.gold);tor.position.set(0,4.1,1.3);tor.rotation.x=Math.PI/2+.13*j;scene.add(tor);animatedRings.push(tor)}
 // Lobby, reception, entrance glass and wide grand stairs at front
 floor(0,18.2,17,5.5,M.marble,.28);roomLabel('LOBI & RESEPSIONIS',0,18.2);
 for(let i=0;i<9;i++){let a=Math.PI*.12+i*Math.PI*.76/8,x=Math.cos(a)*2.5,z=18.1+Math.sin(a)*.8;addBox(scene,x,1.0,z,.8,.75,.65,M.dark);addBox(scene,x,1.4,z,.82,.05,.67,M.gold)}
@@ -236,36 +237,11 @@ innerSign.position.set(0,2.5,15.72);scene.add(innerSign);
 for(const x of [-6.1,6.1])addBox(scene,x,1.85,18.25,.16,3.1,.18,M.blueGlow,false);
 addBox(scene,0,3.42,18.25,12.3,.14,.18,M.blueGlow,false);
 
-// Mobile Ultra Lite: keep the architectural shell and the most visually important objects only.
-if(mobileMode){
-  scene.updateMatrixWorld(true);
-  const candidates=[];
-  scene.traverse(o=>{
-    if(!o.isMesh)return;
-    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
-    const b=o.geometry.boundingBox;
-    const v=new THREE.Vector3();
-    b.getSize(v);
-    v.multiply(o.getWorldScale(new THREE.Vector3()));
-    const dims=[v.x,v.y,v.z].sort((a,b)=>b-a);
-    const score=dims[0]*dims[1]*Math.max(.08,dims[2]);
-    candidates.push({o,score,area:dims[0]*dims[1]});
-  });
-  candidates.sort((a,b)=>b.score-a.score);
-  const keep=new Set(candidates.slice(0,260).map(x=>x.o));
-  for(const item of candidates)if(!keep.has(item.o))item.o.visible=false;
-  // Keep the room labels and entrance signs readable, but suppress minor animated sculpture meshes.
-  animatedRings.forEach(r=>r.visible=false);
-  globe.visible=false;
-  // Use a simple, stable warm light setup on mobile.
-  scene.fog=new THREE.Fog(0x2b2118,80,135);
-}
-}
 // Camera
 let rotating=false;document.querySelector('#home').onclick=()=>{camera.position.copy(homePos);controls.target.set(0,1,0);controls.update()};document.querySelector('#top').onclick=()=>{camera.position.set(0,88,.01);controls.target.set(0,0,0);controls.update()};document.querySelector('#spin').onclick=e=>{rotating=!rotating;e.currentTarget.textContent='Putar otomatis: '+(rotating?'ON':'OFF')};
 function resize(){const mobile=innerWidth<700;camera.fov=mobile?52:36;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?0.58:1.1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;}addEventListener('resize',resize);
 const clock=new THREE.Clock();let lastFrame=0;function animate(now=0){requestAnimationFrame(animate);if(document.hidden)return;if(mobileMode&&now-lastFrame<33)return;lastFrame=now;let dt=clock.getDelta();const t=clock.elapsedTime;
-if(!mobileMode){globe.rotation.y+=dt*.22;globe.rotation.x=Math.sin(t*.35)*.08;}
+if(!mobileMode){if(globe){globe.rotation.y+=dt*.22;globe.rotation.x=Math.sin(t*.35)*.08;}}
 if(!mobileMode){animatedRings.forEach((ring,i)=>{ring.rotation.z+=dt*(i%2?.045:-.035);ring.position.y=4.1+Math.sin(t*1.2+i)*.055;});}M.blueGlow.emissiveIntensity=1.6;
 if(rotating){let p=camera.position.clone().sub(controls.target);p.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.1);camera.position.copy(controls.target).add(p)}controls.update();renderer.render(scene,camera)}animate();
 document.querySelector('#loading').classList.add('hide');setTimeout(()=>document.querySelector('#loading')?.remove(),700);
