@@ -19,7 +19,21 @@
 <div class="hud"><div class="top"><div class="brand"><div class="eyebrow">WOODEN LUXURY · 3D AI CAMPUS</div><h1>NEXORA AI OFFICE</h1><div class="sub">Open-roof isometric architectural model · Model 3D interaktif · dioptimalkan untuk Chrome Android</div></div><div class="status">● 3D REAL-TIME · ANIMATED</div></div>
 <div class="bottom"><div class="hint">Chrome Android: geser untuk memutar · cubit untuk zoom · dua jari untuk menggeser</div><div class="controls"><button id="home">Tampilan awal</button><button id="top">Tampak atas</button><button id="spin">Putar otomatis: OFF</button></div></div></div>
 <script type="module">
-import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const loading=document.querySelector('#loading');
+let THREE,OrbitControls;
+try{
+  try{
+    THREE=await import('https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js');
+    ({OrbitControls}=await import('https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/controls/OrbitControls.js'));
+  }catch(primaryError){
+    THREE=await import('https://unpkg.com/three@0.161.0/build/three.module.js');
+    ({OrbitControls}=await import('https://unpkg.com/three@0.161.0/examples/jsm/controls/OrbitControls.js'));
+  }
+}catch(importError){
+  loading.innerHTML='<div style="max-width:330px;padding:24px;text-align:center;line-height:1.7;letter-spacing:normal"><b>3D BELUM DAPAT DIMUAT</b><br>Chrome tidak berhasil mengambil mesin 3D. Periksa koneksi internet, lalu tekan tombol di bawah.<br><button onclick="location.reload()" style="margin-top:14px;padding:12px 18px;background:#8b633e;color:white;border:0;border-radius:8px">Coba lagi</button><small style="display:block;margin-top:12px;opacity:.7">Kode: '+String(importError).slice(0,140)+'</small></div>';
+  throw importError;
+}
+try{
 const canvas=document.querySelector('#scene');
 const mobileMode=innerWidth<700;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power',precision:'lowp',stencil:false,depth:true,alpha:false});
@@ -164,4 +178,8 @@ if(!mobileMode){globe.rotation.y+=dt*.22;globe.rotation.x=Math.sin(t*.35)*.08;}
 if(!mobileMode){animatedRings.forEach((ring,i)=>{ring.rotation.z+=dt*(i%2?.045:-.035);ring.position.y=4.1+Math.sin(t*1.2+i)*.055;});}M.blueGlow.emissiveIntensity=1.6;
 if(rotating){let p=camera.position.clone().sub(controls.target);p.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.1);camera.position.copy(controls.target).add(p)}controls.update();renderer.render(scene,camera)}animate();
 document.querySelector('#loading').classList.add('hide');setTimeout(()=>document.querySelector('#loading')?.remove(),700);
+}catch(runtimeError){
+  loading.innerHTML='<div style="max-width:340px;padding:24px;text-align:center;line-height:1.7;letter-spacing:normal"><b>KANTOR 3D GAGAL DIMULAI</b><br>Ada kesalahan saat menjalankan grafis 3D. Muat ulang halaman untuk mencoba lagi.<br><button onclick="location.reload()" style="margin-top:14px;padding:12px 18px;background:#8b633e;color:white;border:0;border-radius:8px">Muat ulang</button><small style="display:block;margin-top:12px;opacity:.7">Detail: '+String(runtimeError).slice(0,180)+'</small></div>';
+  console.error('NEXORA 3D startup error:',runtimeError);
+}
 </script></body></html>
