@@ -23,7 +23,7 @@ import * as THREE from 'three';import {OrbitControls} from 'three/addons/control
 const canvas=document.querySelector('#scene');
 const mobileMode=innerWidth<700;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power',precision:'lowp',stencil:false,depth:true,alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,mobileMode?0.42:1.1));
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobileMode?0.58:1.1));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=false;renderer.shadowMap.autoUpdate=false;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;renderer.toneMappingExposure=1;
@@ -51,6 +51,86 @@ function table(x,z,w=1.5,d=.8){addBox(scene,x,.78,z,w,.14,d,M.woodLight);for(let
 function roomLabel(txt,x,z){const c=document.createElement('canvas');c.width=mobileMode?256:512;c.height=mobileMode?56:112;const q=c.getContext('2d');q.fillStyle='#f2eee3';q.fillRect(0,0,512,112);q.strokeStyle='#c5a568';q.lineWidth=7;q.strokeRect(4,4,504,104);q.fillStyle='#26343a';q.font=mobileMode?'bold 17px Arial':'bold 34px Arial';q.textAlign='center';q.textBaseline='middle';q.fillText(txt,c.width/2,c.height/2);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));s.position.set(x,3.45,z);s.scale.set(4.8,1.05,1);scene.add(s)}
 function roomRect(x,z,w,d,name,opts={}){floor(x,z,w,d,opts.floor||M.marble,.23);let h=opts.h||2.7;wallSeg(x-w/2,z,w,.18,h,opts.wall||M.wall);wallSeg(x+w/2,z,w,.18,h,opts.wall||M.wall);wallSeg(x,z-d/2,w,.18,h,opts.wall||M.wall);wallSeg(x-w*.32,z+d/2,w*.36,.18,h,opts.wall||M.wall);wallSeg(x+w*.32,z+d/2,w*.36,.18,h,opts.wall||M.wall);wallSeg(x,z+d/2,w*.28,.18,.22,opts.wall||M.wall);addBox(scene,x-w*.14,1.48,z+d/2,.09,2.35,.16,M.woodLight);addBox(scene,x+w*.14,1.48,z+d/2,.09,2.35,.16,M.woodLight);trim(x,z,w,d,.39,.045,M.gold);roomLabel(name,x,z)}
 function tree(x,z,s=2){if(mobileMode&&(Math.abs(x)>26||Math.abs(z)>18))return;const g=group(x,0,z);cylinder(g,0,1.3,0,.25*s,.34*s,2.6*s,M.wood,8);if(mobileMode){sphere(g,0,3.1*s,0,1.35*s,M.leaf)}else{for(let i=0;i<4;i++){let a=i*Math.PI/2;sphere(g,Math.cos(a)*.65*s,3*s,Math.sin(a)*.65*s,1.1*s,M.leaf)}sphere(g,0,3.6*s,0,1.2*s,M.leaf)}}
+// A separately built low-poly mobile campus. Do not construct the full desktop scene on phones.
+if(mobileMode){
+  // Site, foundation and warm oak perimeter.
+  addBox(scene,0,-.48,0,66,.45,48,M.concrete);
+  addBox(scene,0,-.12,0,57,.22,38,M.dark);
+  addBox(scene,0,.02,0,55,.16,36,M.marble);
+  addBox(scene,0,.25,0,54,.35,34,M.wood);
+  addBox(scene,0,.48,0,53,.18,33,M.marble);
+  // Outer timber frame and glass walls, roof intentionally omitted.
+  for(let x=-26;x<=26;x+=13){
+    addBox(scene,x,1.9,-16.5,.24,3.0,.28,M.woodLight);
+    addBox(scene,x,1.9,16.5,.24,3.0,.28,M.woodLight);
+  }
+  for(let z=-16;z<=16;z+=8){
+    addBox(scene,-26.5,1.9,z,.28,3,.24,M.woodLight);
+    addBox(scene,26.5,1.9,z,.28,3,.24,M.woodLight);
+  }
+  addBox(scene,0,1.65,-16.5,51.5,2.45,.08,M.glass,false);
+  addBox(scene,0,1.65,16.5,51.5,2.45,.08,M.glass,false);
+  addBox(scene,-26.5,1.65,0,.08,2.45,32,M.glass,false);
+  addBox(scene,26.5,1.65,0,.08,2.45,32,M.glass,false);
+  // Room partitions: meeting suite, management, archive, open work areas, lounge and cafeteria.
+  const partition=(x,z,w,d,h=2.35)=>addBox(scene,x,h/2+.52,z,w,h,d,M.partition);
+  partition(0,-7,52,.22);partition(-12,-11, .22,10);partition(12,-11,.22,10);
+  partition(-18,0,.22,13);partition(18,0,.22,13);
+  partition(-9,8,.22,15);partition(9,8,.22,15);
+  partition(0,15,52,.22);partition(-17,11,18,.18);partition(17,11,18,.18);
+  // Oak door frames and open circulation paths.
+  for(const x of [-25,-13,0,13,25])addBox(scene,x,1.6,15.95,.13,2.4,.16,M.woodLight);
+  // Boardroom furniture and large display.
+  addBox(scene,0,.95,-11,9,.16,2.3,M.woodLight);
+  addBox(scene,0,2.25,-15.9,9.8,1.65,.12,M.black);
+  addBox(scene,0,2.25,-15.8,9.2,1.35,.025,M.screen,false);
+  for(let x=-3.5;x<=3.5;x+=1.75){
+    addBox(scene,x,.68,-12.9,.62,.55,.62,M.black);
+    addBox(scene,x,.68,-9.1,.62,.55,.62,M.black);
+  }
+  // Compact workstation islands: simple geometry, no per-object chair rigs.
+  for(const side of [-1,1])for(let row=0;row<2;row++)for(let col=0;col<2;col++){
+    const x=side*(14+col*5),z=-1+row*5;
+    addBox(scene,x,1.03,z,3.3,.14,1.45,M.woodLight);
+    for(const dx of [-1.35,1.35])addBox(scene,x+dx,.55,z,.09,.9,.09,M.black);
+    addBox(scene,x,1.47,z-.36,1.0,.7,.08,M.black);
+    addBox(scene,x,1.48,z-.31,.88,.56,.018,M.blueGlow,false);
+    addBox(scene,x,1.17,z+.32,.75,.04,.24,M.dark);
+    addBox(scene,x, .64,z+1.05,.75,.12,.75,M.black);
+  }
+  // Reception, lounge and cafeteria.
+  addBox(scene,0,1.0,18.2,7.5,.2,1.3,M.woodLight);
+  addBox(scene,0,1.55,18.1,7.1,.85,.12,M.black);
+  addBox(scene,-6,.65,12.8,3.3,.5,1.05,M.black);
+  addBox(scene,6,.65,12.8,3.3,.5,1.05,M.black);
+  for(const x of [-20,-14,14,20]){
+    addBox(scene,x,.9,13,2.0,.14,.95,M.woodLight);
+    addBox(scene,x-.7,.48,13,.08,.8,.08,M.black);
+    addBox(scene,x+.7,.48,13,.08,.8,.08,M.black);
+  }
+  // Central garden atrium and restrained foliage.
+  addBox(scene,0,.62,1,7.8,.16,7.8,M.wood);
+  addBox(scene,0,.74,1,6.9,.12,6.9,M.green);
+  cylinder(scene,0,1.6,1,.22,.28,1.7,M.wood,8);
+  sphere(scene,0,2.8,1,1.55,M.leaf);
+  // Compact entry canopy and forecourt water feature.
+  addBox(scene,0,3.35,18.5,14,.2,3.3,M.woodLight);
+  addBox(scene,0,-.05,25,14,.3,4.2,M.dark);
+  addBox(scene,0,.12,25,13.5,.06,3.7,M.water,false);
+  // Simple trees around the front garden, deliberately few.
+  for(const x of [-29,-19,19,29]){
+    cylinder(scene,x,.85,23,.16,.2,1.7,M.wood,6);
+    sphere(scene,x,2.15,23,1.05,M.leaf);
+  }
+  // Room name cards are the only sprites in the mobile scene.
+  roomLabel('RUANG RAPAT UTAMA',0,-12);
+  roomLabel('DIREKTUR & MANAJEMEN',-19,-11);
+  roomLabel('RUANG KERJA KIRI',-19,3);
+  roomLabel('RUANG KERJA KANAN',19,3);
+  roomLabel('RUANG ISTIRAHAT',-17,13);
+  roomLabel('KANTIN & DAPUR',17,13);
+  roomLabel('LOBI & RESEPSIONIS',0,18);
+}else{
 // Site and broad symmetrical campus
 floor(0,0,74,57,M.concrete,-.55);floor(0,0,58,38,M.dark,.02);floor(0,0,56,36,M.marble,.22);
 for(let x=-27;x<=27;x+=2)trim(x,0,.018,36,-.36,.018,M.marble2);
@@ -180,10 +260,11 @@ if(mobileMode){
   // Use a simple, stable warm light setup on mobile.
   scene.fog=new THREE.Fog(0x2b2118,80,135);
 }
+}
 // Camera
 let rotating=false;document.querySelector('#home').onclick=()=>{camera.position.copy(homePos);controls.target.set(0,1,0);controls.update()};document.querySelector('#top').onclick=()=>{camera.position.set(0,88,.01);controls.target.set(0,0,0);controls.update()};document.querySelector('#spin').onclick=e=>{rotating=!rotating;e.currentTarget.textContent='Putar otomatis: '+(rotating?'ON':'OFF')};
-function resize(){const mobile=innerWidth<700;camera.fov=mobile?52:36;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?0.42:1.1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;}addEventListener('resize',resize);
-const clock=new THREE.Clock();let lastFrame=0;function animate(now=0){requestAnimationFrame(animate);if(document.hidden)return;if(mobileMode&&now-lastFrame<55)return;lastFrame=now;let dt=clock.getDelta();const t=clock.elapsedTime;
+function resize(){const mobile=innerWidth<700;camera.fov=mobile?52:36;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?0.58:1.1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;}addEventListener('resize',resize);
+const clock=new THREE.Clock();let lastFrame=0;function animate(now=0){requestAnimationFrame(animate);if(document.hidden)return;if(mobileMode&&now-lastFrame<33)return;lastFrame=now;let dt=clock.getDelta();const t=clock.elapsedTime;
 if(!mobileMode){globe.rotation.y+=dt*.22;globe.rotation.x=Math.sin(t*.35)*.08;}
 if(!mobileMode){animatedRings.forEach((ring,i)=>{ring.rotation.z+=dt*(i%2?.045:-.035);ring.position.y=4.1+Math.sin(t*1.2+i)*.055;});}M.blueGlow.emissiveIntensity=1.6;
 if(rotating){let p=camera.position.clone().sub(controls.target);p.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.1);camera.position.copy(controls.target).add(p)}controls.update();renderer.render(scene,camera)}animate();
