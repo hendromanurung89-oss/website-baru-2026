@@ -121,6 +121,32 @@ for(let side of [-1,1])for(let i=0;i<4;i++){let x=side*(13+i*4.1);trim(x,29,2.8,
 for(let x=-33;x<=33;x+=6){tree(x,-22,1.15);tree(x,34,1.05)}
 for(let z=-17;z<=27;z+=6){tree(-32,z,1.0);tree(32,z,1.0)}
 floor(0,36,74,4,M.dark,-.3);floor(-36,4,4,62,M.dark,-.3);floor(36,4,4,62,M.dark,-.3);
+
+// NEXORA front facade identity: dark graphite panels, electric-blue light bands and a readable entrance sign
+addBox(scene,-18.5,2.0,17.72,17.2,2.75,.62,M.black,false);
+addBox(scene,18.5,2.0,17.72,17.2,2.75,.62,M.black,false);
+addBox(scene,0,3.42,17.78,13.4,1.48,.72,M.black,false);
+addBox(scene,0,2.88,18.18,12.7,.095,.08,M.blueGlow,false);
+addBox(scene,-18.5,3.43,18.12,17.1,.10,.08,M.blueGlow,false);
+addBox(scene,18.5,3.43,18.12,17.1,.10,.08,M.blueGlow,false);
+function signTexture(line1,line2){
+ const c=document.createElement('canvas');c.width=1200;c.height=300;const q=c.getContext('2d');
+ q.clearRect(0,0,c.width,c.height);q.textAlign='center';q.textBaseline='middle';
+ q.shadowColor='#00aaff';q.shadowBlur=26;q.fillStyle='#43caff';q.font='bold 118px Arial';q.fillText('N',180,150);
+ q.shadowBlur=18;q.fillStyle='#f5f8ff';q.font='bold 100px Arial';q.fillText(line1,700,122);
+ q.shadowBlur=10;q.fillStyle='#b9dfff';q.font='bold 52px Arial';q.fillText(line2,700,220);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const frontSign=new THREE.Mesh(new THREE.PlaneGeometry(11.8,2.45),new THREE.MeshBasicMaterial({map:signTexture('NEXORA','AI OFFICE'),transparent:true,depthWrite:false}));
+frontSign.position.set(0,3.45,18.19);scene.add(frontSign);
+// Matching illuminated reception display inside the lobby
+addBox(scene,0,2.45,15.85,8.8,2.45,.22,M.black,false);
+const innerSign=new THREE.Mesh(new THREE.PlaneGeometry(7.9,1.95),new THREE.MeshBasicMaterial({map:signTexture('NEXORA','AI OFFICE'),transparent:true,depthWrite:false}));
+innerSign.position.set(0,2.5,15.72);scene.add(innerSign);
+// Blue entrance portal and glass door framing
+for(const x of [-6.1,6.1])addBox(scene,x,1.85,18.25,.16,3.1,.18,M.blueGlow,false);
+addBox(scene,0,3.42,18.25,12.3,.14,.18,M.blueGlow,false);
+
 // Camera
 let rotating=false;document.querySelector('#home').onclick=()=>{camera.position.copy(homePos);controls.target.set(0,1,0);controls.update()};document.querySelector('#top').onclick=()=>{camera.position.set(0,88,.01);controls.target.set(0,0,0);controls.update()};document.querySelector('#spin').onclick=e=>{rotating=!rotating;e.currentTarget.textContent='Putar otomatis: '+(rotating?'ON':'OFF')};
 function resize(){const mobile=innerWidth<700;camera.fov=mobile?52:36;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?0.85:1.75));renderer.shadowMap.enabled=!mobile;renderer.shadowMap.autoUpdate=!mobile;}addEventListener('resize',resize);
