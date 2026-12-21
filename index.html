@@ -23,7 +23,7 @@ import * as THREE from 'three';import {OrbitControls} from 'three/addons/control
 const canvas=document.querySelector('#scene');
 const mobileMode=innerWidth<700;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power',precision:'lowp',stencil:false,depth:true,alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,mobileMode?0.52:1.1));
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobileMode?0.42:1.1));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=false;renderer.shadowMap.autoUpdate=false;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;renderer.toneMappingExposure=1;
@@ -156,10 +156,34 @@ innerSign.position.set(0,2.5,15.72);scene.add(innerSign);
 for(const x of [-6.1,6.1])addBox(scene,x,1.85,18.25,.16,3.1,.18,M.blueGlow,false);
 addBox(scene,0,3.42,18.25,12.3,.14,.18,M.blueGlow,false);
 
+// Mobile Ultra Lite: keep the architectural shell and the most visually important objects only.
+if(mobileMode){
+  scene.updateMatrixWorld(true);
+  const candidates=[];
+  scene.traverse(o=>{
+    if(!o.isMesh)return;
+    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+    const b=o.geometry.boundingBox;
+    const v=new THREE.Vector3();
+    b.getSize(v);
+    v.multiply(o.getWorldScale(new THREE.Vector3()));
+    const dims=[v.x,v.y,v.z].sort((a,b)=>b-a);
+    const score=dims[0]*dims[1]*Math.max(.08,dims[2]);
+    candidates.push({o,score,area:dims[0]*dims[1]});
+  });
+  candidates.sort((a,b)=>b.score-a.score);
+  const keep=new Set(candidates.slice(0,260).map(x=>x.o));
+  for(const item of candidates)if(!keep.has(item.o))item.o.visible=false;
+  // Keep the room labels and entrance signs readable, but suppress minor animated sculpture meshes.
+  animatedRings.forEach(r=>r.visible=false);
+  globe.visible=false;
+  // Use a simple, stable warm light setup on mobile.
+  scene.fog=new THREE.Fog(0x2b2118,80,135);
+}
 // Camera
 let rotating=false;document.querySelector('#home').onclick=()=>{camera.position.copy(homePos);controls.target.set(0,1,0);controls.update()};document.querySelector('#top').onclick=()=>{camera.position.set(0,88,.01);controls.target.set(0,0,0);controls.update()};document.querySelector('#spin').onclick=e=>{rotating=!rotating;e.currentTarget.textContent='Putar otomatis: '+(rotating?'ON':'OFF')};
-function resize(){const mobile=innerWidth<700;camera.fov=mobile?52:36;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?0.52:1.1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;}addEventListener('resize',resize);
-const clock=new THREE.Clock();let lastFrame=0;function animate(now=0){requestAnimationFrame(animate);if(document.hidden)return;if(mobileMode&&now-lastFrame<50)return;lastFrame=now;let dt=clock.getDelta();const t=clock.elapsedTime;
+function resize(){const mobile=innerWidth<700;camera.fov=mobile?52:36;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?0.42:1.1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;}addEventListener('resize',resize);
+const clock=new THREE.Clock();let lastFrame=0;function animate(now=0){requestAnimationFrame(animate);if(document.hidden)return;if(mobileMode&&now-lastFrame<55)return;lastFrame=now;let dt=clock.getDelta();const t=clock.elapsedTime;
 if(!mobileMode){globe.rotation.y+=dt*.22;globe.rotation.x=Math.sin(t*.35)*.08;}
 if(!mobileMode){animatedRings.forEach((ring,i)=>{ring.rotation.z+=dt*(i%2?.045:-.035);ring.position.y=4.1+Math.sin(t*1.2+i)*.055;});}M.blueGlow.emissiveIntensity=1.6;
 if(rotating){let p=camera.position.clone().sub(controls.target);p.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.1);camera.position.copy(controls.target).add(p)}controls.update();renderer.render(scene,camera)}animate();
